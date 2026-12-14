@@ -7,19 +7,19 @@ from renderers.base_renderer import BaseRenderer
 from renderers.wave.bubble import Bubble
 
 class WaveRenderer(BaseRenderer):
-    """Maneja la finestra de Pygame i el dibuix d'elements a la pantalla."""
+    """Mode onada: onada principal amb ecos retardats i bombolles."""
 
     def __init__(self, width: int = 800, height: int = 600) -> None:
         """Inicialitza la finestra, el canvas i l'estat de l'onada."""
         super().__init__(width, height, trail_alpha=60)
         self.lags = [5, 10, 15] # frames de retard per cada eco
         self.phase = 0.0
-        self.phase_history = deque(maxlen=300)
+        self.phase_history = deque(maxlen=max(self.lags) + 1)  # només cal guardar fins al retard més gran
         self.bubbles = [] # Llista de bombolles actives
 
     def render(self, bass: float, mid: float, treble: float, beat: bool) -> None:
         """Dibuixa un fotograma complet: onada principal, ecos retardats, bombolles i rastre del fotograma anterior."""
-        self.canvas.blit(self.trail_surface, (0, 0))
+        self.fade_trail()
         
         amplitude = 20 + mid * 80
         self.phase += 0.02
@@ -61,7 +61,7 @@ class WaveRenderer(BaseRenderer):
     def compute_wave_points(self, phase: float, amplitude: float, step: int = 8) -> list[tuple[int, int]]:
         """Calcula els punts de l'onada de so per a la visualització."""
         points = []
-        for x in range(0, self.width, step):
+        for x in range(0, self.width + step, step):  # + step perquè arribi fins a la vora dreta
             y = self.height / 2 + amplitude * math.sin(0.02 * x + phase) + amplitude * 0.4 * math.sin(0.007 * x + phase * 1.3)
             points.append((x, int(y)))
         return points

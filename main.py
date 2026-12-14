@@ -12,7 +12,7 @@ from renderers.wave.wave_renderer import WaveRenderer
 
 def main():
     # Instancies els dos components principals
-    analyzer = AudioAnalyzer(chunk_size=2048, smoothing=0.1)
+    analyzer = AudioAnalyzer(chunk_size=2048, attack_time=0.03, release_time=0.15)
 
     # Llista de modes disponibles per anar alternant
     renderer_classes = [WaveRenderer, VisualizerRenderer]
@@ -29,7 +29,7 @@ def main():
                 running = False
                 break
             elif action == "switch":
-                renderer.close() # Tanca el renderer actual
+                # No tanquem pygame: el nou renderer reutilitza la mateixa finestra
                 current_index = (current_index + 1) % len(renderer_classes)
                 renderer = renderer_classes[current_index](width=800, height=600) # Obrim el nou mode
  

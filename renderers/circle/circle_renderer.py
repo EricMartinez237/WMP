@@ -6,7 +6,7 @@ from renderers.base_renderer import BaseRenderer
 from renderers.circle.halo import Halo
 
 class VisualizerRenderer(BaseRenderer):
-    """Maneja la finestra de Pygame i el dibuix d'elements a la pantalla."""
+    """Mode cercle: cercle central, barres radials i halos sincronitzats amb els beats."""
 
     def __init__(self, width: int = 800, height: int = 600) -> None:
         super().__init__(width, height, trail_alpha=40)
@@ -23,7 +23,7 @@ class VisualizerRenderer(BaseRenderer):
 
     def render(self, bass: float, mid: float, treble: float, beat: bool) -> None:
         """Dibuixa un fotograma complet: cercle, barres radials, halos i un pols de color sincronitzat amb els beats."""
-        self.canvas.blit(self.trail_surface, (0, 0))    # Dibuixa el rastre del fotograma anterior
+        self.fade_trail()    # Esvaeix el rastre del fotograma anterior
 
         # 1. Cercle central reactiu als greus i mitjans
         center_x, center_y = self.width // 2, self.height // 2
@@ -89,7 +89,7 @@ class VisualizerRenderer(BaseRenderer):
 
     def _apply_pulse(self, color: tuple[int, int, int], pulse: float) -> tuple[int, int, int]:
         """Fon un color cap al fons quan el pols és baix; el mostra viu quan el pols és alt."""
-        blend = min(1.0, 0.3 + pulse * 0.95)  # 0.3 = siempre algo visible, 1.0 = color completo
+        blend = min(1.0, 0.3 + pulse * 0.95)  # 0.3 = sempre una mica visible, 1.0 = color complet
         bg_r, bg_g, bg_b = self.bg_color
         r, g, b = color
         return (

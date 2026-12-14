@@ -23,7 +23,7 @@ class Bubble:
         """Actualitza la posició i l'edat de la bombolla."""
         self.age += 1
         self.y -= self.speed
-        # Effecte bombolla: oscil·lació basada en l'edat
+        # Efecte bombolla: oscil·lació basada en l'edat
         wobble = math.sin(self.wobble_frequency * self.age + self.phase_offset)
         self.x = self.base_x + self.wobble_amplitude * wobble
 
