@@ -39,13 +39,14 @@ class Bubble:
         r = int(self.radius)
 
         # Contorn de la bombolla amb un degradat suau
-        pygame.draw.circle(surf, (100, 200, 255, 60), center, r, width=1)
+        pygame.draw.circle(surf, (255, 255, 255, 25), center, r)            # cos de vidre molt subtil
+        pygame.draw.circle(surf, (255, 255, 255, 140), center, r, width=1)  # vora de llum
 
         # Brillantor per a simular la reflexió de la llum
         hl_size = max(1, int(r * 0.25))
         hl_x = int(center[0] - r * 0.35)
         hl_y = int(center[1] - r * 0.35)
-        pygame.draw.circle(surf, (200, 230, 255, 90), (hl_x, hl_y), hl_size)
+        pygame.draw.circle(surf, (255, 255, 255, 170), (hl_x, hl_y), hl_size)
        
         return surf
     

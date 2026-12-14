@@ -20,21 +20,29 @@ class BaseRenderer(ABC):
         self.clock = pygame.time.Clock()
 
         self.bg_color = (10, 10, 20)
+        self.trail_alpha = trail_alpha
         self.canvas = pygame.Surface((self.width, self.height))
-        self.canvas.fill(self.bg_color)
-        self.trail_surface = pygame.Surface((self.width, self.height))
-        self.trail_surface.set_alpha(trail_alpha)
-        self.trail_surface.fill(self.bg_color)
+        background = pygame.Surface((self.width, self.height))
+        background.fill(self.bg_color)
+        self.set_background(background)
+
+    def set_background(self, surface: pygame.Surface) -> None:
+        """Defineix el fons (color pla o imatge) cap al qual s'esvaeix l'estela."""
+        self.background = surface.convert()
+        self.trail_surface = self.background.copy()
+        self.trail_surface.set_alpha(self.trail_alpha)
+        self.canvas.blit(self.background, (0, 0))
 
     def fade_trail(self) -> None:
         """Esvaeix el fotograma anterior cap al color de fons (efecte rastre).
 
         La barreja alfa en enters fa que els canals que queden per sota del fons no hi
         arribin mai (s'encallen uns 6 punts per sota i deixen marques fosques).
-        El BLEND_RGB_MAX els porta com a mínim fins al color de fons.
+        El BLEND_RGB_MAX els porta com a mínim fins al fons. Conseqüència: el que es
+        dibuixi més fosc que el fons no es veurà; els elements han de ser més clars.
         """
         self.canvas.blit(self.trail_surface, (0, 0))
-        self.canvas.fill(self.bg_color, special_flags=pygame.BLEND_RGB_MAX)
+        self.canvas.blit(self.background, (0, 0), special_flags=pygame.BLEND_RGB_MAX)
 
     def process_events(self) -> bool | str:
         """Processa la cua d'esdeveniments. Retorna False si surt, 'switch' si es vol canviar de mode, o True."""

@@ -5,6 +5,7 @@ import random
 
 from renderers.base_renderer import BaseRenderer
 from renderers.wave.bubble import Bubble
+from renderers.wave.aero_background import build_background
 
 class WaveRenderer(BaseRenderer):
     """Mode onada: onada principal amb ecos retardats i bombolles."""
@@ -17,6 +18,12 @@ class WaveRenderer(BaseRenderer):
         self.phase_history = deque(maxlen=max(self.lags) + 1)  # només cal guardar fins al retard més gran
         self.bubbles = [] # Llista de bombolles actives
 
+        # Fons (es genera un cop) i color mitjà de la franja central,
+        # que és cap on es fonen els ecos de l'onada
+        self.set_background(build_background(width, height))
+        band = pygame.transform.average_color(self.background, (0, height // 3, width, height // 3))
+        self.bg_color = tuple(band[:3])
+
     def render(self, bass: float, mid: float, treble: float, beat: bool) -> None:
         """Dibuixa un fotograma complet: onada principal, ecos retardats, bombolles i rastre del fotograma anterior."""
         self.fade_trail()
@@ -24,7 +31,7 @@ class WaveRenderer(BaseRenderer):
         amplitude = 20 + mid * 80
         self.phase += 0.02
         self.phase_history.append((self.phase, amplitude))
-        color = (100, 200, 255)
+        color = (235, 252, 255)  # blanc lleugerament aqua, com les vores de llum del fons
         
         # Dibuixem els ecos, cada un més apagat com més gran és el retard
         for idx, lag in enumerate(self.lags):
