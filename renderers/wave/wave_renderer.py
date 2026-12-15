@@ -2,10 +2,11 @@ from collections import deque
 import pygame
 import math
 import random
+import time
 
 from renderers.base_renderer import BaseRenderer
 from renderers.wave.bubble import Bubble
-from renderers.wave.aero_background import build_background
+from renderers.wave.aero_background import AeroBackground
 
 class WaveRenderer(BaseRenderer):
     """Mode onada: onada principal amb ecos retardats i bombolles."""
@@ -18,14 +19,20 @@ class WaveRenderer(BaseRenderer):
         self.phase_history = deque(maxlen=max(self.lags) + 1)  # només cal guardar fins al retard més gran
         self.bubbles = [] # Llista de bombolles actives
 
-        # Fons (es genera un cop) i color mitjà de la franja central,
-        # que és cap on es fonen els ecos de l'onada
-        self.set_background(build_background(width, height))
+        # Fons Frutiger Aero amb esferes que suren lentament, i color mitjà de la
+        # franja central, que és cap on es fonen els ecos de l'onada
+        self.aero = AeroBackground(width, height)
+        self.start_time = time.perf_counter()
+        self.set_background(self.aero.update(0.0))
         band = pygame.transform.average_color(self.background, (0, height // 3, width, height // 3))
         self.bg_color = tuple(band[:3])
 
     def render(self, bass: float, mid: float, treble: float, beat: bool) -> None:
         """Dibuixa un fotograma complet: onada principal, ecos retardats, bombolles i rastre del fotograma anterior."""
+        # El fons només canvia quan alguna esfera s'ha mogut un píxel
+        new_bg = self.aero.update(time.perf_counter() - self.start_time)
+        if new_bg is not None:
+            self.set_background(new_bg, reset_canvas=False)
         self.fade_trail()
         
         amplitude = 20 + mid * 80

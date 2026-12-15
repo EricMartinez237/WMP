@@ -26,12 +26,17 @@ class BaseRenderer(ABC):
         background.fill(self.bg_color)
         self.set_background(background)
 
-    def set_background(self, surface: pygame.Surface) -> None:
-        """Defineix el fons (color pla o imatge) cap al qual s'esvaeix l'estela."""
+    def set_background(self, surface: pygame.Surface, reset_canvas: bool = True) -> None:
+        """Defineix el fons (color pla o imatge) cap al qual s'esvaeix l'estela.
+
+        Amb reset_canvas=False es canvia el fons sense esborrar el que ja hi ha dibuixat
+        (per a fons animats: l'estela es fon de mica en mica cap al fons nou).
+        """
         self.background = surface.convert()
         self.trail_surface = self.background.copy()
         self.trail_surface.set_alpha(self.trail_alpha)
-        self.canvas.blit(self.background, (0, 0))
+        if reset_canvas:
+            self.canvas.blit(self.background, (0, 0))
 
     def fade_trail(self) -> None:
         """Esvaeix el fotograma anterior cap al color de fons (efecte rastre).
