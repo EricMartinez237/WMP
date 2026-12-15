@@ -11,9 +11,9 @@ from renderers.wave.aero_background import AeroBackground
 class WaveRenderer(BaseRenderer):
     """Mode onada: onada principal amb ecos retardats i bombolles."""
 
-    def __init__(self, width: int = 800, height: int = 600) -> None:
+    def __init__(self, width: int = 800, height: int = 600, fullscreen: bool = False) -> None:
         """Inicialitza la finestra, el canvas i l'estat de l'onada."""
-        super().__init__(width, height, trail_alpha=60)
+        super().__init__(width, height, trail_alpha=60, fullscreen=fullscreen)
         self.lags = [5, 10, 15] # frames de retard per cada eco
         self.phase = 0.0
         self.phase_history = deque(maxlen=max(self.lags) + 1)  # només cal guardar fins al retard més gran

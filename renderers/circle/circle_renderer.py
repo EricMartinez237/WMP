@@ -8,8 +8,8 @@ from renderers.circle.halo import Halo
 class VisualizerRenderer(BaseRenderer):
     """Mode cercle: cercle central, barres radials i halos sincronitzats amb els beats."""
 
-    def __init__(self, width: int = 800, height: int = 600) -> None:
-        super().__init__(width, height, trail_alpha=40)
+    def __init__(self, width: int = 800, height: int = 600, fullscreen: bool = False) -> None:
+        super().__init__(width, height, trail_alpha=40, fullscreen=fullscreen)
         self.pulse = 0.0
         self.halos = []
         self.max_age = 60.0
